@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simulation & Animation Demo – Teaching Assistant</title>
+  <style>
+    body {
+      font-family: Verdana, sans-serif;
+      margin: 20px;
+      background-color: #f8f9fa;
+      color: #333;
+    }
+    header {
+      margin-bottom: 20px;
+      border-bottom: 2px solid #007bff;
+      padding-bottom: 10px;
+    }
+    h1, h2 {
+      color: #0056b3;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .controls {
+      margin: 15px 0;
+      padding: 10px;
+      background-color: #e9ecef;
+      border-radius: 5px;
+    }
+    button {
+      margin: 3px;
+      padding: 8px 16px;
+      font-size: 14px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #animationArea {
+      margin-top: 15px;
+      height: 200px;
+      background-color: #fff;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ball {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #dc3545;
+      top: 50%;
+      left: 0;
+    }
+    .info {
+      margin: 10px 0;
+      padding: 10px;
+      background-color: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <h1>Simulation & Animation Demo</h1>
+      <p><strong>Teaching Assistant Lab Page – Fall 2026</strong></p>
+    </header>
+
+    <div class="info">
+      <h2>Acceptance Criteria</h2>
+      <ul>
+        <li>The page always shows visible content (no blank display).</li>
+        <li>The animation updates smoothly when simulation runs.</li>
+        <li>Clicking <strong>“Reset”</strong> returns the system to <strong>identical initial conditions</strong>.</li>
+        <li>Randomness is governed by a deterministic seed; the same seed produces identical traces.</li>
+        <li>Multiple runs (Start → Reset → Start) are reproducible for grading and studies.</li>
+      </ul>
+    </div>
+
+    <div class="controls">
+      <button id="btnStart">Start</button>
+      <button id="btnPause">Pause</button>
+      <button id="btnReset">Reset</button>
+      <span id="seedDisplay">Current seed: 12345</span>
+    </div>
+
+    <h2>Live Animation</h2>
+    <div id="animationArea">
+      <div class="ball" id="ball"></div>
+    </div>
+
+    <h2>Notes for Studies</h2>
+    <div>
+      <p>
+        This demo illustrates that <strong>Reset returns to identical initial conditions</strong>
+        (deterministic seed documented as <code>12345</code>).
+      </p>
+      <p>
+        For proper reproducibility in simulation studies:
+        <ul>
+          <li>Set a fixed seed once at initialization.</li>
+          <li>Restore the same seed and initial state on every Reset.</li>
+          <li>Log or print the seed value so experiments are reproducible.</li>
+        </ul>
+      </p>
+    </div>
+
+  </div>
+
+  <script>
+    // Teaching‑assistant style simulation with deterministic seed
+    const seedValue = 12345; // deterministic seed documented here
+    let seed = seedValue;
+    let animationId = null;
+    let x = 0;
+    const ball = document.getElementById("ball");
+    const animationArea = document.getElementById("animationArea");
+
+    function pseudoRandom() {
+      // Minimal LCG pseudo‑random generator seeded deterministically
+      seed = (seed * 1103515245 + 12345) % 0x7fffffff;
+      return seed / 0x7fffffff;
+    }
+
+    function resetState() {
+      // Reset to identical initial conditions
+      seed = seedValue;
+      x = 0;
+      ball.style.left = "0px";
+    }
+
+    function updateSimulation() {
+      if (x >= animationArea.clientWidth - ball.clientWidth) {
+        x = 0;
+      }
+      // Use deterministic randomness to decide step size
+      const step = 1 + 2 * pseudoRandom(); // 1–3 pixels
+      x += step;
+      ball.style.left = x + "px";
+    }
+
+    function startSimulation() {
+      if (animationId) clearInterval(animationId);
+      animationId = setInterval(updateSimulation, 50);
+    }
+
+    function pauseSimulation() {
+      if (animationId) clearInterval(animationId);
+      animationId = null;
+    }
+
+    document.getElementById("btnStart").addEventListener("click", startSimulation);
+    document.getElementById("btnPause").addEventListener("click", pauseSimulation);
+    document.getElementById("btnReset").addEventListener("click", () => {
+      pauseSimulation();
+      resetState();
+    });
+
+    // Initialize on page load
+    resetState();
+  </script>
+</body>
+</html>

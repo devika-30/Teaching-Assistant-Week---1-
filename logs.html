@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spike E - Simulation Canvas</title>
+
+  <!-- Matter.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #020617;
+      color: white;
+      text-align: center;
+      font-family: Arial;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    .controls {
+      margin: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      background: #22c55e;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    canvas {
+      display: block;
+      margin: 10px auto;
+      border: 2px solid #22c55e;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Spike E: Simulation Canvas</h1>
+
+<div class="controls">
+  <button onclick="toggleGravity()">Toggle Gravity</button>
+  <button onclick="resetSimulation()">Reset</button>
+  <button onclick="logState()">Log State (JSON)</button>
+</div>
+
+<script>
+const Engine = Matter.Engine;
+const Render = Matter.Render;
+const Runner = Matter.Runner;
+const Bodies = Matter.Bodies;
+const Composite = Matter.Composite;
+
+let engine, render, runner;
+let gravityOn = true;
+
+// Initialize simulation
+function init() {
+  engine = Engine.create();
+
+  render = Render.create({
+    element: document.body,
+    engine: engine,
+    options: {
+      width: 700,
+      height: 400,
+      wireframes: false,
+      background: "#0f172a"
+    }
+  });
+
+  // Static bodies
+  const ground = Bodies.rectangle(350, 390, 700, 20, { isStatic: true });
+  const leftWall = Bodies.rectangle(0, 200, 20, 400, { isStatic: true });
+  const rightWall = Bodies.rectangle(700, 200, 20, 400, { isStatic: true });
+
+  // Dynamic bodies
+  const bodies = [
+    Bodies.rectangle(200, 50, 50, 50),
+    Bodies.rectangle(400, 50, 60, 60),
+    Bodies.circle(300, 30, 25),
+    Bodies.circle(500, 60, 20)
+  ];
+
+  Composite.add(engine.world, [ground, leftWall, rightWall, ...bodies]);
+
+  Render.run(render);
+  runner = Runner.create();
+  Runner.run(runner, engine);
+}
+
+// Toggle gravity
+function toggleGravity() {
+  if (gravityOn) {
+    engine.world.gravity.y = 0;
+  } else {
+    engine.world.gravity.y = 1;
+  }
+  gravityOn = !gravityOn;
+}
+
+// Reset simulation
+function resetSimulation() {
+  Render.stop(render);
+  Runner.stop(runner);
+
+  render.canvas.remove();
+  render.textures = {};
+
+  init();
+}
+
+// Log simulation state
+function logState() {
+  const bodies = Composite.allBodies(engine.world);
+
+  const state = bodies.map(b => ({
+    id: b.id,
+    position: b.position,
+    velocity: b.velocity,
+    isStatic: b.isStatic
+  }));
+
+  console.log("Simulation State JSON:");
+  console.log(JSON.stringify(state, null, 2));
+}
+
+// Start simulation
+init();
+</script>
+
+</body>
+</html>

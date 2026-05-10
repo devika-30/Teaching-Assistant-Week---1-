@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Canvas Loop + Timestep Simulation</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    canvas {
+      display: block;
+      margin: 20px auto;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+    }
+
+    p {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Canvas Animation + Timestep (Simulation Demo)</h1>
+<p>Ball moves smoothly using delta time (frame-independent motion)</p>
+
+<canvas id="canvas" width="700" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+// Ball object (simulation entity)
+const ball = {
+  x: 100,
+  y: 200,
+  radius: 20,
+  vx: 200,  // velocity X (pixels/sec)
+  vy: 120   // velocity Y (pixels/sec)
+};
+
+// Time tracking
+let lastTime = 0;
+
+// FPS tracking
+let fps = 0;
+
+// Main animation loop
+function gameLoop(currentTime) {
+  let deltaTime = (currentTime - lastTime) / 1000;
+  lastTime = currentTime;
+
+  // Avoid huge jumps on tab switch
+  if (deltaTime > 0.1) deltaTime = 0.1;
+
+  update(deltaTime);
+  draw(deltaTime);
+
+  requestAnimationFrame(gameLoop);
+}
+
+// Update simulation logic
+function update(dt) {
+  // Move ball using timestep
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+
+  // Collision with walls (bounce)
+  if (ball.x + ball.radius > canvas.width || ball.x - ball.radius < 0) {
+    ball.vx *= -1;
+  }
+
+  if (ball.y + ball.radius > canvas.height || ball.y - ball.radius < 0) {
+    ball.vy *= -1;
+  }
+}
+
+// Draw everything
+function draw(dt) {
+  // Clear canvas
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw ball
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+  ctx.fillStyle = "#22d3ee";
+  ctx.fill();
+  ctx.closePath();
+
+  // Draw info text
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "16px Arial";
+  ctx.fillText("Delta Time: " + dt.toFixed(4) + " sec", 10, 20);
+
+  // FPS calculation
+  fps = Math.round(1 / dt);
+  ctx.fillText("FPS: " + fps, 10, 40);
+
+  ctx.fillText("Simulation: Frame-independent movement", 10, 60);
+}
+
+// Start loop
+requestAnimationFrame(gameLoop);
+</script>
+
+</body>
+</html>
